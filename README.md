@@ -19,3 +19,15 @@ javac -cp 'lib/*' -d classes src/fr/lirmm/fca4j/main/*.java example/SmokeTest.ja
 ```
 
 The last line should read `All four checks passed`. The service reads sub_lattice.json and sub_graph.dot from the working directory.
+
+## Other recovered research files
+
+These are earlier development snapshots pasted by the author in project discussions. They may differ from the submitted versions.
+
+- [MusicFetcher](research/MusicFetcher.java) queries MusicBrainz for artist, release and track metadata. It requires org.json and network access.
+- [FCAVisualizer](research/FCAVisualizer.java) is a standalone Swing visualisation with example songs.
+- [Cosine distribution](research/cosine_distribution.py) plots pairwise TF-IDF cosine similarities. It requires the missing processed_music_csv.json and Python scientific libraries.
+
+Both research Java files compiled with JDK 21. The Python file passed a syntax check. No original data was available to validate results.
+
+The March 2025 setup notes reference the upstream FCA4J dependency at `git@gite.lirmm.fr:gutierre/fca4j-project.git`. This is not the dissertation repository. The HERMES implementation, submitted frontend, full Spring backend, dataset and video demonstration are still missing.
