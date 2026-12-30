@@ -1,0 +1,7 @@
+lib/
+classes/
+*.class
+.env
+.DS_Store
+/sub_lattice.json
+/sub_graph.dot

@@ -1,0 +1,5 @@
+{"concepts":[
+ {"objects":["Harbour","Dawn"],"attributes":{"acoustic":true}},
+ {"objects":["Harbour"],"attributes":{"acoustic":true,"slow":true}},
+ {"objects":["Pulse"],"attributes":{"electronic":true}}
+]}
