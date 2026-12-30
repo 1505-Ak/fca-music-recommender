@@ -5,3 +5,9 @@ classes/
 .DS_Store
 /sub_lattice.json
 /sub_graph.dot
+
+target/
+web/node_modules/
+web/dist/
+catalogue.json
+drafts/

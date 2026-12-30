@@ -1,33 +1,56 @@
-# FCA music recommender
+# Formal Concept Analysis-Search Engine
 
-Recovered Java service from Anulome Kishore’s Manchester dissertation project. The source under `src/` is the version pasted into the May 2025 conversation “FCA4J Command Execution”. Its original package is preserved. This is a partial recovery. The final submission, original lattice, UI, controllers, build configuration and evaluation data have not been verified or recovered.
+A music retrieval research project by Anulome Kishore. Choose a track, adjust the minimum tag overlap and explore which songs are related and why.
 
-The service maps tracks to the union of their concept attributes. Search takes the first title containing the query, includes that title, then filters by Jaccard similarity (50% by default). Recommendations exclude the matched title and rank up to ten other songs. The graph is loaded but does not determine ranking in this version. Ambiguous matches and ties can depend on map iteration order.
+[![Context-aware music search](media/title.png)](media/research-demo.mp4)
 
-## Try the recovered service
+[Download the original prototype walkthrough and research presentation](media/research-demo.mp4)
 
-The example directory contains a new synthetic three-track fixture and four regression checks. These do not reproduce the dissertation findings. With JDK 21 and curl, run from the repository root on macOS or Linux.
+## Run locally
+
+Install JDK 21 and Node.js 22.12+ with npm. The Maven wrapper and npm download dependencies on first build. From the repository root on macOS or Linux run
 
 ```sh
-mkdir -p lib classes
-base=https://repo.maven.apache.org/maven2
-curl -fsSL "$base/org/json/json/20240303/json-20240303.jar" -o lib/json.jar
-curl -fsSL "$base/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar" -o lib/annotations.jar
-curl -fsSL "$base/org/springframework/spring-context/5.3.31/spring-context-5.3.31.jar" -o lib/spring-context.jar
-javac -cp 'lib/*' -d classes src/fr/lirmm/fca4j/main/*.java example/SmokeTest.java
-(cd example && java -cp '../classes:../lib/*' SmokeTest)
+./run.sh
 ```
 
-The last line should read `All four checks passed`. The service reads sub_lattice.json and sub_graph.dot from the working directory.
+Open http://127.0.0.1:8091 once Spring starts. On Windows run these commands from PowerShell.
 
-## Other recovered research files
+```powershell
+cd web
+npm ci
+npm run build
+cd ..
+.\mvnw.cmd clean package
+java -jar target/search-1.0.jar
+```
 
-These are earlier development snapshots pasted by the author in project discussions. They may differ from the submitted versions.
+For subsequent runs use `java -jar target/search-1.0.jar`. The server binds to loopback by default. This is a single-user local application with no authentication. Keep it local.
 
-- [MusicFetcher](research/MusicFetcher.java) queries MusicBrainz for artist, release and track metadata. It requires org.json and network access.
-- [FCAVisualizer](research/FCAVisualizer.java) is a standalone Swing visualisation with example songs.
-- [Cosine distribution](research/cosine_distribution.py) plots pairwise TF-IDF cosine similarities. It requires the missing processed_music_csv.json and Python scientific libraries.
+## Explore
 
-Both research Java files compiled with JDK 21. The Python file passed a syntax check. No original data was available to validate results.
+1. Search for Believer and raise the slider to 100%. Demons shares all three sample tags.
+2. Switch to Network to inspect connections between tracks. Choose a numbered node, then a song to make it the new query.
+3. Open Concepts to browse the attribute-object concept hierarchy. Broader tag sets and their refinements are connected by cover relations.
+4. Add a title, artist and comma-separated tags. The service updates the index immediately and stores the catalogue in catalogue.json in the working directory. Use a separate file with `java -Dcatalogue=/absolute/path/to/new.json -jar target/search-1.0.jar`.
 
-The March 2025 setup notes reference the upstream FCA4J dependency at `git@gite.lirmm.fr:gutierre/fca4j-project.git`. This is not the dissertation repository. The HERMES implementation, submitted frontend, full Spring backend, dataset and video demonstration are still missing.
+## Research and implementation
+
+The research compared FCA–Jaccard retrieval with cosine similarity on 200 songs by Imagine Dragons and The Soup Dragons. Peak F1 was 0.831 at a threshold of 0.37 for FCA–Jaccard and 0.806 at 0.05 for cosine. Cosine achieved higher precision–recall area (0.885 versus 0.816). These are historical measurements. The bundled 12-track illustrative catalogue uses manually assigned tags and cannot reproduce those results.
+
+The React/Vite interface uses D3 for the network and concept views. The Spring Boot service computes Jaccard similarity as the size of the shared tag set divided by the size of the union. Search includes the seed first, then matching tracks in descending score order. Ties retain catalogue order.
+
+This runnable edition reconstructs the prototype from research notes and recovered code. The incremental update is HERMES-inspired. It intersects each existing closed intent with the incoming tag set, merges extents for new intersections, and adds the song to matching extents. The concept endpoint projects the result onto song and tag introducers and calculates cover edges on demand. It does not claim identity with the original HERMES implementation or its benchmarks. The complete intersection family can grow exponentially with the tag vocabulary. Use small catalogues.
+
+| HTTP request | Result |
+| --- | --- |
+| GET /api/songs | Catalogue in insertion order |
+| GET /api/search?query=Believer&overlap=50 | Seed, scores and shared tags |
+| GET /api/lattice | AOC nodes with tag sets, song indices and cover edges |
+| POST /api/add | JSON with title, artist and tags (array of 1–11 strings) |
+
+## Verification and provenance
+
+Run `./mvnw test` to check closure, extents, threshold filtering, duplicate handling and persistence. Run `npm run build` in web to verify the client build. The production JAR embeds the compiled frontend.
+
+The active application lives in src/main and web. The recovered Java service under src/fr, the example fixture and earlier experiments under research are retained separately for reference. The video shows the earlier prototype. The reconstructed interface has a different layout.
